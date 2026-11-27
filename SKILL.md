@@ -1,6 +1,6 @@
 ---
 name: magic-prompt-skill
-description: "Kickoff e pipeline di ingegneria per iniziative, feature e lavori complessi, con routing proporzionato al task. Instrada tra intervento diretto, scoperta/grilling, council tecnico (llm-council), Roast Room commerciale, governance (intent.md), implementazione TDD con deep modules e review cross-family (claudex-loop). Preflight read-only delle dipendenze (doctor.py), registro prove per ogni passaggio, gate di approvazione proporzionati. Integra selettivamente le skill rstack (new-feature, code-structure, evidence-driven-testing, before-and-after, greploop, unslop). Triggers: /magic-prompt-skill, /kickoff."
+description: "Kickoff e pipeline di ingegneria per iniziative, feature e lavori complessi, con routing proporzionato al task. Instrada tra intervento diretto, scoperta/grilling, council tecnico (llm-council), Roast Room commerciale, governance (intent.md), implementazione TDD con deep modules, verifica nativa del repo, pulizia testi (unslop) e review cross-family (claudex-loop). Preflight read-only delle dipendenze (doctor.py), registro prove per ogni passaggio, gate di approvazione proporzionati. Triggers: /magic-prompt-skill, /kickoff."
 ---
 
 # Magic Prompt Skill: kickoff e pipeline di ingegneria
@@ -23,10 +23,10 @@ Non e' un secondo framework: usa i metodi gia' presenti (Pocock: `grill-me`, `td
 ## Preflight (sola lettura)
 
 ```bash
-python3 "<cartella-della-skill>/scripts/doctor.py"
+python "<cartella-della-skill>/scripts/doctor.py"
 ```
 
-Percorso relativo alla skill, non al cwd del progetto. Controlla solo la presenza delle dipendenze, non caricamento ne' esecuzione. Se manca qualcosa: `doctor.py --fix --only <nome>` per un rimedio mirato dalla fonte canonica `~/Progetti/magic-prompt-skill`; mai distribuzione automatica su tutti i runtime.
+Percorso relativo alla skill, non al cwd del progetto (su macOS/Linux usa `python3` se `python` manca). Controlla solo la presenza delle dipendenze, non caricamento ne' esecuzione. Se manca qualcosa: `doctor.py --fix --only <nome>` per un rimedio mirato dalla fonte canonica `~/OneDrive/Skills/canonical/magic-prompt-skill`; mai distribuzione automatica su tutti i runtime.
 
 ## Routing per task
 
@@ -40,7 +40,7 @@ Scegli il percorso piu' corto che regge il rischio, dichiaralo in una riga.
 | Decisione commerciale concreta (prezzo, offerta, posizionamento) | `/roast-room`, modalita' scelta per reversibilita' e costo; leggere roster e brain. |
 | Due decisioni distinte, una tecnica e una commerciale | Entrambi i council, uno per decisione. |
 
-Classifica a voce: Spike, Bounded o Architectural. Strategia: controlla se l'iniziativa serve le priorita' in `brain read profile/USER.md`.
+Classifica a voce: Spike, Bounded o Architectural. Strategia: se disponibile nel runtime, controlla se l'iniziativa serve le priorita' in `brain read profile/USER.md`.
 
 ## Gate (proporzionati)
 
@@ -58,12 +58,13 @@ Checklist spec adattiva (estende `intent.md`, non e' una fase ne' un set fisso d
 
 ## Implementazione
 
-1. Isolamento branch quando serve: `wt switch -c "$BRANCH"` se `wt` e' presente, altrimenti `git worktree add "../$BRANCH" -b "$BRANCH" origin/main`. Template `templates/wt.toml` opzionale.
+1. Isolamento branch quando serve: `wt switch -c "$BRANCH"` solo se `worktrunk` e' installato (su Windows `WindowsApps\wt.EXE` e' Windows Terminal, non `worktrunk`), altrimenti `git worktree add "../$BRANCH" -b "$BRANCH" origin/main`. Template `templates/wt.toml` opzionale.
 2. `/implement` con deep modules (interfaccia semplice, interno robusto) e TDD proporzionato al rischio: Red, Green, Refactor. Dynamic-First, Coordinate-Fallback solo per UI/automazione.
 3. 3 fallimenti sullo stesso errore: stop e `diagnosing-bugs`, non altri giri.
 4. Toolchain: conserva quella esistente. Rsbuild/Rslib/Rspress/Rsdoctor solo per un bisogno tecnico dimostrato (progetto nuovo senza bundler, libreria da pubblicare, regressione di bundle misurata). Nessuna promessa di startup o HMR: si misura.
-5. `/gstack` per build e smoke test.
+5. Verifica nativa del repository: individua ed esegui build, typecheck e test suite locali (`pytest`, `npm test`, `cargo test`, ecc.). Solo per UI web con smoke test visivo, usa lo strumento browser nativo dell'host (su Antigravity il subagent `browser`, altrove Playwright/CLI locale); non delegare build o smoke test a meta-router esterni.
 6. Review indipendente `/claudex-loop` contro ogni criterio di `intent.md`, con ruoli per costo (sezione sotto): costruisce il livello piu' economico che regge il rischio, ispeziona Claude in sessione nuova. Mai lo stesso agente come builder e ispettore.
+7. Pulizia testi pre-commit/PR: applica `unslop` (se disponibile) su commit message, PR e documentazione modificata.
 
 ## Ruoli per costo (builder economico, revisore capace)
 
@@ -80,17 +81,6 @@ Principio: il revisore e' il modello piu' capace, il builder il piu' economico c
 - Passa `builder=codex|antigravity` a `/claudex-loop`. Le revisioni del piano restano al peer provider della skill (cambiare chi pianifica richiede di aprire la conversazione nell'altro host).
 - Se un livello non e' disponibile (CLI assente, quota esaurita, modello locale non avviato): dichiaralo e sali di un livello, senza finzione e senza cambiare modello a meta' sessione.
 - Il Registro prove riporta per ogni passaggio builder e ispettore effettivi (modello richiesto e osservato).
-
-## Fonti rstack (selettive, solo se disponibili nel runtime)
-
-`michaelshimeles/rstack` e' un workflow per agenti, distinto dalla toolchain Rust rstackjs. Usa solo cio' che serve:
-
-- `new-feature`: isolamento, quando adatto al repo.
-- `code-structure`: subordinata all'architettura esistente.
-- `evidence-driven-testing`: prove pertinenti al cambiamento.
-- `before-and-after`: se il cambiamento e' visivo.
-- `greploop`: solo con integrazione disponibile, autorizzazione PR e limiti espliciti.
-- `unslop`: per testi.
 
 ## Registro prove (obbligatorio)
 

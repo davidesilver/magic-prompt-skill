@@ -32,7 +32,6 @@ REQUIRED_SKILLS = {
     
     # Execution & QA
     "implement": "Engineering build workflow",
-    "gstack": "Full-stack quality and integration verification",
     "claudex-loop": "Independent cross-family plan review and build inspection"
 }
 
@@ -40,12 +39,18 @@ ECOSYSTEM_PATHS = [
     os.path.expanduser("~/.agents/skills"),
     os.path.expanduser("~/.claude/skills"),
     os.path.expanduser("~/.codex/skills"),
+    os.path.expanduser("~/.gemini/config/skills"),
+    os.path.expanduser("~/.openclaw/skills"),
+    os.path.expanduser("~/.hermes/skills"),
+    os.path.expanduser("~/OneDrive/Skills/canonical"),
     os.path.expanduser("~/Library/CloudStorage/OneDrive-Personale/.agents/skills")
 ]
 
 FALLBACK_SOURCES = [
+    os.path.expanduser("~/OneDrive/Skills/canonical"),
     os.path.expanduser("~/.openclaw/agents/main/agent/codex-home/.tmp/plugins/plugins/superpowers/skills"),
     os.path.expanduser("~/Backups/vault-git/_struttura/"),
+    os.path.expanduser("~/OneDrive/Projects"),
     os.path.expanduser("~/Progetti")
 ]
 
@@ -65,14 +70,35 @@ def check_skills():
     return results
 
 def check_layer0():
-    aso_path = os.path.expanduser("~/Backups/vault-git/_struttura/agent-stack-optimizer")
-    aso_installed = os.path.exists(aso_path) or os.path.exists(os.path.expanduser("~/Progetti/agent-stack-optimizer"))
+    candidate_paths = [
+        os.path.expanduser("~/OneDrive/Projects/agent-stack-optimizer"),
+        os.path.expanduser("~/Progetti/agent-stack-optimizer"),
+        os.path.expanduser("~/Backups/vault-git/_struttura/agent-stack-optimizer")
+    ]
+    aso_installed = any(os.path.exists(p) for p in candidate_paths)
+    bili_installed = shutil.which("bili") is not None
+    te_paths = [
+        os.path.expanduser("~/OneDrive/Projects/TokenEconomizer"),
+        os.path.expanduser("~/.tokeneconomizer")
+    ]
+    te_installed = any(os.path.exists(p) for p in te_paths)
     return {
-        "agent-stack-optimizer": aso_installed
+        "agent-stack-optimizer": aso_installed,
+        "billion-context (bili)": bili_installed,
+        "tokeneconomizer (msft)": te_installed
     }
+
+def _is_windows_terminal_wt(wt_path):
+    if not wt_path:
+        return False
+    norm = wt_path.replace("/", "\\").lower()
+    return "windowsapps" in norm and norm.endswith("\\wt.exe")
+
 
 def check_optional_tools():
     wt_path = shutil.which("wt")
+    if _is_windows_terminal_wt(wt_path):
+        wt_path = None
     runners = {
         "codex": ("Builder economico (livello 2)", "npm install -g @openai/codex"),
         "agy": ("Builder per task semplici o ripetitivi (livello 1)", "Antigravity CLI"),
