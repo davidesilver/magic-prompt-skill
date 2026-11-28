@@ -40,7 +40,7 @@ Scegli il percorso piu' corto che regge il rischio, dichiaralo in una riga.
 | Decisione commerciale concreta (prezzo, offerta, posizionamento) | `/roast-room`, modalita' scelta per reversibilita' e costo; leggere roster e brain. |
 | Due decisioni distinte, una tecnica e una commerciale | Entrambi i council, uno per decisione. |
 
-Classifica a voce: Spike, Bounded o Architectural. Strategia: se disponibile nel runtime, controlla se l'iniziativa serve le priorita' in `brain read profile/USER.md`.
+Classifica a voce: Spike, Bounded o Architectural. Principio anti-rifacimento: prima di progettare da zero verifica cio' che esiste gia' nel repo (`ponytail`), in `awesome-llm-apps` per app LLM, o tramite `/skill-compass`. Strategia: se disponibile nel runtime, controlla se l'iniziativa serve le priorita' in `brain read profile/USER.md`.
 
 ## Gate (proporzionati)
 
