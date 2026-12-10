@@ -1,101 +1,44 @@
 ---
 name: magic-prompt-skill
-description: "Kickoff e pipeline di ingegneria per iniziative, feature e lavori complessi, con routing proporzionato al task. Instrada tra intervento diretto, scoperta/grilling, council tecnico (llm-council), Roast Room commerciale, governance (intent.md), implementazione TDD con deep modules, verifica nativa del repo, pulizia testi (unslop) e review cross-family (claudex-loop). Preflight read-only delle dipendenze (doctor.py), registro prove per ogni passaggio, gate di approvazione proporzionati. Triggers: /magic-prompt-skill, /kickoff."
+description: Detect the current state of a task and take the next useful step, from brainstorming through implementation and independent review, with or without external skills. Use when explicitly invoked as /magic-prompt-skill or /kickoff, or selected by the host for end-to-end software and project work.
 ---
 
-# Magic Prompt Skill: kickoff e pipeline di ingegneria
+# Magic Prompt
 
-Guida di orchestrazione, non un sistema che forza l'esecuzione. Serve a non riscrivere ogni volta il prompt di avvio, ma ogni passaggio vale solo se eseguito e provato (vedi Registro).
+One entry point, not a mandatory pipeline. Recover the work in progress, choose the next useful step, act, and re-evaluate after new evidence. Use the same entry point for an idea, a ticket, a partial diff, or a PR. No plugin, tracker, external skill, model family, or agent runner is required.
 
-Non e' un secondo framework: usa i metodi gia' presenti (Pocock: `grill-me`, `tdd`, `implement`, `diagnosing-bugs`; Claudex; Roast Room) e aggiunge solo routing, registro e gate.
+## 1. Recover state before asking
 
-## Regole fisse
+Start read-only. Read the current request and the project's instructions. Use only relevant, accessible sources: linked issue/PR, approved brief or `intent.md`, checkpoints, branch status and diff, recent commits, and actual test or CI results. In non-code work use the equivalent evidence from the deliverable. A ticket label, a prior claim, or a passing test from another revision is not proof of completion. Artifacts show what happened; the user and authorized project decisions determine what should happen. If they conflict, don't silently change scope or overwrite work.
 
-- Modello ed effort della sessione restano quelli in uso. Niente cambi a meta' lavoro.
-- Dimensionamento del modello a inizio sessione: classifica il lavoro per peso e rischio (meccanico / ordinario / difficile / critico, in linea con la tabella di routing) e dichiara in una riga il modello consigliato: il piu' potente dove rischio o complessita' lo richiedono, altrove il piu' leggero che regge quel rischio.
-- Se il runtime non lascia scegliere il modello all'agente, dillo e registra il consiglio per l'utente: niente finzione.
-- Leggere questo file non equivale a eseguirlo. Ogni passaggio dichiarato completato richiede un artefatto o un comando/prova nel Registro.
-- Le soglie di contesto (50%/60%) richiedono telemetria reale. Se il runtime non la espone, dichiaralo e applica solo azioni che il coordinatore puo' eseguire (es. `handoff` a fine task o a contesto lungo).
-- Verifica hook e strumenti attivi nel runtime. Se assenti: "non disponibile", niente finzione.
-- Nessuna interfaccia grafica senza schizzo ASCII approvato.
-- Approvazioni gia' espresse dall'utente nel messaggio valgono: non richiederle.
+Identify the deliverable, why it matters, boundaries, and a check for success. Infer from evidence first. Ask one question at a time, with a recommended default, only when missing information would change the outcome or proceeding would be unsafe. For a low-risk reversible assumption, state it and proceed. Never ask again for a decision already made within the same scope. Existing approvals do not authorize a wider scope or a new installation.
 
-## Preflight (sola lettura)
+## 2. Route by evidence, not by phase order
 
-```bash
-python "<cartella-della-skill>/scripts/doctor.py"
-```
+| What the evidence says | Next action |
+| --- | --- |
+| Goal or audience is unclear | Brainstorm, compare the shortest viable approaches, and resolve the decision that changes the result. |
+| Goal is clear but approach or acceptance is materially uncertain | Write a short plan with acceptance evidence; get approval where required and seek critique for a consequential decision. |
+| Scope is clear and the work has not started | For a small reversible change, work directly; otherwise run the next approved plan step. |
+| A partial implementation already exists | Compare it to intent, preserve unrelated changes, reproduce a reported failure if relevant, and continue the first evidenced gap. |
+| Implementation appears complete but review or verification is missing | Inspect the diff against the criteria, run the project's own checks, and use independent review when warranted and available. |
+| Review or a check finds a real defect | Return to the smallest corrective implementation step and re-run the relevant checks. |
+| Acceptance is evidenced | Report the result and the evidence; don't reopen brainstorming or invent work. |
 
-Percorso relativo alla skill, non al cwd del progetto (su macOS/Linux usa `python3` se `python` manca). Controlla solo la presenza delle dipendenze, non caricamento ne' esecuzione. Se manca qualcosa: `doctor.py --fix --only <nome>` per un rimedio mirato dalla fonte canonica `~/OneDrive/Skills/canonical/magic-prompt-skill`; mai distribuzione automatica su tutti i runtime.
+If helpful, print one line: **State → next action → evidence**. Scale orchestration to risk: no council, ticket, or separate plan for a trivial fix; use an authorized tracker for multi-session work if one exists, otherwise keep one compact checkpoint with intent, evidence, and next step in the conversation or an appropriate project note. Respect approval boundaries for consequential actions; a plan or review is not permission to publish, deploy, or commit.
 
-## Routing per task
+## 3. Resolve tools for the next action only
 
-Scegli il percorso piu' corto che regge il rischio, dichiaralo in una riga.
+Native tools and project checks are valid by themselves. Check the host's available tool/skill inventory first; if needed, an optional [read-only Doctor](scripts/doctor.py) can check paths on disk, not whether the active host has loaded a skill. Prefer a relevant installed skill over new dependencies. Use capabilities rather than fixed brands: framing, planning, debugging, implementation, verification, independent critique. Don't run discovery or do tool setup just because a phase has a name.
 
-| Task | Percorso |
-|---|---|
-| Piccolo intervento, bug limitato, modifica documentale | Diretto. `diagnosing-bugs` se bug. Nessun council. |
-| Requisiti ambigui | `brainstorming` + `/wayfinder` + `/grill-me` (una domanda alla volta, con risposta consigliata). |
-| Decisione architetturale significativa | `/llm-council` sulla decisione. |
-| Decisione commerciale concreta (prezzo, offerta, posizionamento) | `/roast-room`, modalita' scelta per reversibilita' e costo; leggere roster e brain. |
-| Due decisioni distinte, una tecnica e una commerciale | Entrambi i council, uno per decisione. |
+If a missing skill would materially improve the next step, use the host's discovery surface or `find-skills` if already available. If neither exists, search official sources directly when the host can browse; otherwise use the native fallback and say what couldn't be looked up. [Discovery and install protocol](references/skill-discovery.md) defines how to evaluate a candidate, ask permission, and continue when installation is declined or unavailable. Don't reveal private project context to a public discovery service.
 
-Classifica a voce: Spike, Bounded o Architectural. Principio anti-rifacimento: prima di progettare da zero verifica cio' che esiste gia' nel repo (`ponytail`), in `awesome-llm-apps` per app LLM, o tramite `/skill-compass`. Strategia: se disponibile nel runtime, controlla se l'iniziativa serve le priorita' in `brain read profile/USER.md`.
+## 4. Execute and review proportionately
 
-## Gate (proporzionati)
+Use the project's existing tools and stack. For a bug, reproduce the failure if practical; for new behavior, add a focused regression check before the change when feasible. Independently critique a consequential plan before implementation if a separate reviewer is available and authorized. After implementation, verify against the criteria and ask an independent reviewer, if warranted and authorized, to inspect the scope, acceptance evidence, and failure modes. Keep the builder and reviewer distinct; share only the authorized minimal context. If there is no separate reviewer, do a distinct self-review and identify it as such. If independent review is required by the user or project, self-review cannot substitute for it.
 
-- **Gate 1**: Destinazione, scope e mappa decisioni, per lavori non banali. Niente council o codice prima del via.
-- **Gate 2**: sintesi del council (accordi, scontri, punti ciechi). Solo se un council e' stato convocato.
-- **Gate 3**: `intent.md` e batteria di test TDD proposta, prima di toccare codice di produzione.
+For complex work, [the advanced playbook](references/advanced-workflows.md) contains optional examples for councils, governance, TDD, and cross-agent review. The routing and approval rules above take precedence. No fixed providers or toolchain are mandatory.
 
-Task piccoli: un solo gate o nessuno, se l'utente ha gia' dato l'ok.
+## 5. Stop with evidence, not a completion claim
 
-## Governance
-
-`intent.md` in radice: requisiti verbatim, vincoli non negoziabili, fuori scope, criteri di accettazione misurabili.
-
-Checklist spec adattiva (estende `intent.md`, non e' una fase ne' un set fisso di documenti): per un'app completa copri PRD (cosa fa e per chi), TRD (da quali componenti e' fatta), flusso app (ogni schermata, ogni click), design brief, schema backend e piano incrementale. Per una modifica piccola solo gli aspetti che tocca. Aggiorna `CLAUDE.md`/`AGENTS.md` (issue tracker, glossario, ADR) con `/claude-code-setup` o i metodi Pocock disponibili, verificando i nomi reali delle skill nel runtime.
-Per scrivere intent.md, CLAUDE.md/AGENTS.md e istruzioni destinate ad agenti o persone: `references/istruzioni-chiare.md` (principi di chiarezza, prompt di riscrittura e verifica obbligatoria prima dell'uso). Non per testi legali o di marketing.
-
-
-## Implementazione
-
-1. Isolamento branch quando serve: `wt switch -c "$BRANCH"` solo se `worktrunk` e' installato (su Windows `WindowsApps\wt.EXE` e' Windows Terminal, non `worktrunk`), altrimenti `git worktree add "../$BRANCH" -b "$BRANCH" origin/main`. Template `templates/wt.toml` opzionale.
-2. `/implement` con deep modules (interfaccia semplice, interno robusto) e TDD proporzionato al rischio: Red, Green, Refactor. Dynamic-First, Coordinate-Fallback solo per UI/automazione.
-3. 3 fallimenti sullo stesso errore: stop e `diagnosing-bugs`, non altri giri.
-4. Toolchain: conserva quella esistente. Rsbuild/Rslib/Rspress/Rsdoctor solo per un bisogno tecnico dimostrato (progetto nuovo senza bundler, libreria da pubblicare, regressione di bundle misurata). Nessuna promessa di startup o HMR: si misura.
-5. Verifica nativa del repository: individua ed esegui build, typecheck e test suite locali (`pytest`, `npm test`, `cargo test`, ecc.). Solo per UI web con smoke test visivo, usa lo strumento browser nativo dell'host (su Antigravity il subagent `browser`, altrove Playwright/CLI locale); non delegare build o smoke test a meta-router esterni.
-6. Review indipendente `/claudex-loop` contro ogni criterio di `intent.md`, con ruoli per costo (sezione sotto): costruisce il livello piu' economico che regge il rischio, ispeziona Claude in sessione nuova. Mai lo stesso agente come builder e ispettore.
-7. Pulizia testi pre-commit/PR: applica `unslop` (se disponibile) su commit message, PR e documentazione modificata.
-
-## Ruoli per costo (builder economico, revisore capace)
-
-Principio: il revisore e' il modello piu' capace, il builder il piu' economico che regge il rischio. Costo e capacita' si verificano nel runtime, non si assumono.
-
-| Livello | Lavoro | Builder | Ispettore (sessione nuova) |
-|---|---|---|---|
-| 0 | Decisioni meccaniche: classificare, instradare, scegliere tra opzioni con criteri espliciti | Modello locale se presente | Il coordinatore ricontrolla la scelta; nessuna approvazione delegata |
-| 1 | Semplice o ripetitivo: fixture, rename, doc, estrazione, helper isolato con test | Antigravity (`agy`, `builder=antigravity`) | Codex se il rischio e' basso, altrimenti Claude |
-| 2 | Implementazione ordinaria con criteri e prove chiari | Codex (`builder=codex`) | Claude (con `builder=codex` l'ispettore di claudex-loop e' gia' Claude) |
-| 3 | Architettura, sicurezza, soldi, migrazioni, lavoro ambiguo o irreversibile | Claude | Codex o Antigravity in sessione nuova, piu' prove del coordinatore |
-
-- Modelli locali: prima di assegnare il livello 0 elenca cio' che c'e' (`lms ls`, `ollama list`; `doctor.py` segnala solo se le CLI esistono). Se non ce n'e', il livello 0 passa al livello 1. Il modello locale non decide su rischio alto o azioni irreversibili e non approva review: propone, il coordinatore verifica.
-- Passa `builder=codex|antigravity` a `/claudex-loop`. Le revisioni del piano restano al peer provider della skill (cambiare chi pianifica richiede di aprire la conversazione nell'altro host).
-- Se un livello non e' disponibile (CLI assente, quota esaurita, modello locale non avviato): dichiaralo e sali di un livello, senza finzione e senza cambiare modello a meta' sessione.
-- Il Registro prove riporta per ogni passaggio builder e ispettore effettivi (modello richiesto e osservato).
-
-## Registro prove (obbligatorio)
-
-Una riga per passaggio, in `kickoff-log.md` del progetto o nel messaggio finale:
-
-`skill | percorso risolto | motivo | stato (eseguita / saltata + motivo / bloccata) | artefatto | comando o prova`
-
-Nessun passaggio "completato" senza prova. Per enforcement rigido serve un runner che valida lo stato, non Markdown.
-
-## Chiusura
-
-Riepilogo diff, risultati dei comandi di prova, ticket wayfinder chiusi, pulizia worktree effimeri (`wt remove` o `git worktree remove`). Poi `/handoff` se il contesto e' lungo.
-
-## Trigger
-
-`/magic-prompt-skill`, `/kickoff`. L'alias `/superpowers` e' rimosso (Superpowers non e' piu' il metodo del setup).
+Report what changed, the exact check or artifact and its result, and any material limitation (for example, machine tests passed but independent review wasn't available). For longer work capture only meaningful steps and whether the skill was used, declined, unavailable, or replaced by a native fallback. Never claim an install, review, test or result that you have not observed.

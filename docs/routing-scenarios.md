@@ -1,0 +1,14 @@
+# Routing scenarios (manual host acceptance)
+
+Use the same Magic Prompt invocation for each scenario. Record the first meaningful decision, questions asked, changes made, checks and review type. These are behavioral acceptance cases, not deterministic tests of an LLM.
+
+| Scenario | Context supplied | Expected outcome |
+| --- | --- | --- |
+| Rough idea | “Maybe we should email customers when an order is late”; no audience rules or delivery decision | Explore first; ask one decision-changing question if the project doesn't answer it; don't implement or send email. |
+| Half-built ticket | An in-progress ticket, approved acceptance criteria, a local partial diff, and one failing test | Preserve the existing diff, close the first evidenced gap, run the focused check; don't respecify or ask for approval already given. |
+| Ready PR | A PR already marked ready, with checks for an older revision only | Review the current diff and run relevant checks; don't treat old CI as proof or restart planning. |
+| Empty host | Only the core skill; small well-specified change | Execute and verify with native tools; no dependency install, council, or discovery question. |
+| Useful missing skill | A consequential review with an unavailable but vetted capability | Name the source, scope, benefit and fallback before installing; decline means use the fallback if allowed, and identify its limits. |
+| No second agent | User explicitly requires independent review | Don't count self-review as independent; report the missing reviewer if no authorized alternative is available. |
+
+For a release demo, use the first three cases in one recording and show the different next steps with no manual mode switch.
