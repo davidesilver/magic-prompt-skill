@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reorient — Evidence-First Agent Skill for Claude Code, Codex, Cursor &amp; Antigravity</title>
+  <title>Reorient: Evidence-First Agent Skill for Claude Code, Codex, Cursor &amp; Antigravity</title>
   <meta name="description" content="Reorient is a zero-dependency Agent Skill for Claude Code, Codex, Cursor, and Antigravity that inspects real repo evidence and routes the next useful step.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://davidesilver.github.io/reorient/">
 
-  <meta property="og:title" content="Reorient — Evidence-First Agent Skill">
-  <meta property="og:description" content="One command that picks up where your work actually is. Inspects real repository evidence across issues, diffs, and tests—with zero required dependencies.">
+  <meta property="og:title" content="Reorient: Evidence-First Agent Skill">
+  <meta property="og:description" content="One command that picks up where your work actually is. Inspects real repository evidence across issues, diffs, and tests with zero required dependencies.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://davidesilver.github.io/reorient/">
   <meta property="og:image" content="https://davidesilver.github.io/reorient/og.png">
@@ -18,7 +18,7 @@
   <meta property="og:image:alt" content="Reorient evidence-first workflow router diagram for rough idea, partial diff, and ready PR">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Reorient — Evidence-First Agent Skill">
+  <meta name="twitter:title" content="Reorient: Evidence-First Agent Skill">
   <meta name="twitter:description" content="Zero-dependency workflow router for Claude Code, Codex, Cursor &amp; Antigravity. Inspect real repo state first, pick the shortest step, stop with proof.">
   <meta name="twitter:image" content="https://davidesilver.github.io/reorient/og.png">
 
@@ -59,7 +59,7 @@
         "name": "What is Reorient and how is it different from a prompt template?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Reorient is a portable Agent Skill (SKILL.md) that reads real repository state before choosing the next action. Unlike a static prompt template that forces every task through the same checklist, Reorient skips unnecessary ceremony on small changes, resumes partial diffs without restarting, and only asks questions that change the outcome."
+          "text": "Reorient is a portable Agent Skill (SKILL.md) that reads real repository state before choosing the next action. A static prompt template pushes every task through one fixed checklist, whereas Reorient skips ceremony on small fixes, picks up partial diffs without restarting, and asks only questions that change the outcome."
         }
       },
       {
@@ -83,7 +83,7 @@
         "name": "How does Reorient work with mattpocock/skills or find-skills?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Reorient complements atomic skills rather than replacing them. If grill-me, wayfinder, diagnosing-bugs, tdd, or find-skills are already active in your runtime, Reorient routes to them only when current evidence justifies the step. On an empty host with no extra skills, Reorient falls back cleanly to native tools and repository checks."
+          "text": "Reorient sits in front of atomic skills and sequences them. If grill-me, wayfinder, diagnosing-bugs, tdd, or find-skills are already active in your runtime, Reorient calls them only when current evidence warrants that step. With no extra skills installed, it falls back to native tools and repo checks."
         }
       },
       {
@@ -91,7 +91,7 @@
         "name": "How does Reorient handle single-agent vs multi-agent code review?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Reorient enforces strict review attribution. On high-risk edits such as security, billing, migrations, public APIs, or multi-file architecture, it recommends an independent reviewer session separate from the builder. When only one agent is available, it runs repository checks and explicitly labels the second pass as self-review rather than claiming independent verification."
+          "text": "Reorient keeps builder and reviewer roles distinct. On high-risk edits such as security, billing, migrations, public APIs, or multi-file architecture, it asks for an independent reviewer session. When only one agent is available, it runs repository checks and labels the second pass explicitly as self-review."
         }
       },
       {
@@ -99,7 +99,7 @@
         "name": "Why was magic-prompt-skill renamed to Reorient?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "The project originated as magic-prompt-skill (v1), a multi-phase kickoff pipeline. Version 2 replaced fixed phases with evidence-first routing—inspecting what already happened in git, tickets, and tests to reorient the agent mid-flight. The reorient name reflects that core behavior and avoids confusion with image-generation prompt tools."
+          "text": "The project began as magic-prompt-skill (v1), a multi-phase kickoff pipeline. Version 2 dropped the fixed phase order in favor of inspecting git diffs, tickets, and tests to orient the agent mid-flight. Renaming to reorient reflects what the skill actually does and separates it from image-prompt tools."
         }
       }
     ]
@@ -271,9 +271,9 @@
         <p class="lead">
           <strong>Reorient</strong> is an open-source, zero-dependency Agent Skill for
           <strong>Claude Code</strong>, <strong>OpenAI Codex</strong>, <strong>Cursor</strong>, and
-          <strong>Antigravity</strong> (formerly <code>magic-prompt-skill</code>). Instead of forcing
-          a rigid kickoff ceremony, it inspects live repository evidence—issues, PRs, git diffs, and
-          test output—and routes your agent to the shortest useful step.
+          <strong>Antigravity</strong> (formerly <code>magic-prompt-skill</code>). It reads live
+          repository state (issues, PRs, git diffs, and test output) first and routes your coding
+          agent to the shortest step that moves the work forward.
         </p>
 
         <div class="install-box">
@@ -304,7 +304,7 @@
           <article class="card">
             <span class="card-tag">03 / READY PR</span>
             <h3>Verify on current code</h3>
-            <p>Audits current changes rather than stale labels or old CI runs, runs native tests, and flags independent review when risk warrants it.</p>
+            <p>Audits current changes directly, ignoring stale labels or old CI runs, runs native tests, and flags independent review when risk warrants it.</p>
           </article>
         </div>
       </section>
@@ -402,11 +402,12 @@
       <section id="guardrails" aria-labelledby="guardrails-heading">
         <h2 id="guardrails-heading">Core guardrails</h2>
         <ul class="guardrails">
-          <li><strong>Conflict surfacing &amp; tie-breaker:</strong> Surfaces contradictions between tickets and diffs before editing; resolves blocking ambiguity first, then bugs, implementation gaps, and review.</li>
-          <li><strong>3-strike circuit breaker / rewind:</strong> Halts iterative patching after 3 failures on the same error to isolate root cause or rewind to a clean baseline.</li>
-          <li><strong>Native anti-reinvention check:</strong> Inspects existing repository modules, tests, and conventions before designing or scaffolding new code.</li>
-          <li><strong>Risk-gated review honesty:</strong> Reserves independent reviewer sessions for security, billing, migrations, public contracts, or multi-file architecture; single-agent passes are labeled self-review explicitly.</li>
-          <li><strong>Read-only diagnostics:</strong> Includes an optional stdlib <code>scripts/doctor.py</code> inventory (<code>--only</code>, <code>--root</code>, <code>--tools</code>, <code>--json</code>) that never installs or edits configuration.</li>
+          <li>Inspects repo instructions, diffs, and CI read-only before acting; stale ticket labels and checks from older commits never count as proof.</li>
+          <li>Surfaces contradictions between tickets and diffs before editing, resolving blocking ambiguities first, then bugs, implementation gaps, and review.</li>
+          <li>Stops iterative patching after three failures on the same error to isolate root cause or rewind to a clean baseline.</li>
+          <li>Inspects existing repository modules, tests, and conventions before designing or scaffolding new code.</li>
+          <li>Reserves independent reviewer sessions for security, billing, migrations, public contracts, or multi-file architecture; single-agent passes stay labeled as self-review.</li>
+          <li>Includes an optional stdlib <code>scripts/doctor.py</code> inventory (<code>--only</code>, <code>--root</code>, <code>--tools</code>, <code>--json</code>) that never installs or edits configuration.</li>
         </ul>
       </section>
 
@@ -415,7 +416,7 @@
         <div class="faq-grid">
           <article class="card">
             <h3>What is Reorient and how is it different from a prompt template?</h3>
-            <p>Reorient is a portable Agent Skill (<code>SKILL.md</code>) that reads real repository state before choosing the next action. Unlike a static prompt template that forces every task through the same checklist, Reorient skips unnecessary ceremony on small changes, resumes partial diffs without restarting, and only asks questions that change the outcome.</p>
+            <p>Reorient is a portable Agent Skill (<code>SKILL.md</code>) that reads real repository state before choosing the next action. A static prompt template pushes every task through one fixed checklist, whereas Reorient skips ceremony on small fixes, picks up partial diffs without restarting, and asks only questions that change the outcome.</p>
           </article>
           <article class="card">
             <h3>Which AI coding agents support Reorient?</h3>
@@ -427,15 +428,15 @@
           </article>
           <article class="card">
             <h3>How does Reorient work with mattpocock/skills or find-skills?</h3>
-            <p>Reorient complements atomic skills rather than replacing them. If <code>grill-me</code>, <code>wayfinder</code>, <code>diagnosing-bugs</code>, <code>tdd</code>, or <code>find-skills</code> are already active in your runtime, Reorient routes to them only when current evidence justifies the step. On an empty host with no extra skills, Reorient falls back cleanly to native tools and repository checks.</p>
+            <p>Reorient sits in front of atomic skills and sequences them. If <code>grill-me</code>, <code>wayfinder</code>, <code>diagnosing-bugs</code>, <code>tdd</code>, or <code>find-skills</code> are already active in your runtime, Reorient calls them only when current evidence warrants that step. With no extra skills installed, it falls back to native tools and repo checks.</p>
           </article>
           <article class="card">
             <h3>How does Reorient handle single-agent vs multi-agent code review?</h3>
-            <p>Reorient enforces strict review attribution. On high-risk edits such as security, billing, migrations, public APIs, or multi-file architecture, it recommends an independent reviewer session separate from the builder. When only one agent is available, it runs repository checks and explicitly labels the second pass as self-review rather than claiming independent verification.</p>
+            <p>Reorient keeps builder and reviewer roles distinct. On high-risk edits such as security, billing, migrations, public APIs, or multi-file architecture, it asks for an independent reviewer session. When only one agent is available, it runs repository checks and labels the second pass explicitly as self-review.</p>
           </article>
           <article class="card">
             <h3>Why was magic-prompt-skill renamed to Reorient?</h3>
-            <p>The project originated as <code>magic-prompt-skill</code> (v1), a multi-phase kickoff pipeline. Version 2 replaced fixed phases with evidence-first routing—inspecting what already happened in git, tickets, and tests to reorient the agent mid-flight. The <code>reorient</code> name reflects that core behavior and avoids confusion with image-generation prompt tools.</p>
+            <p>The project began as <code>magic-prompt-skill</code> (v1), a multi-phase kickoff pipeline. Version 2 dropped the fixed phase order in favor of inspecting git diffs, tickets, and tests to orient the agent mid-flight. Renaming to <code>reorient</code> reflects what the skill actually does and separates it from image-prompt tools.</p>
           </article>
         </div>
       </section>
