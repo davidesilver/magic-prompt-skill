@@ -45,7 +45,7 @@ Keep `CLAUDE.md` or `AGENTS.md` current (tracker conventions, domain glossary, A
 
 ## Implementation, Isolation & Verification
 
-1. **Branch & worktree isolation:** When isolating concurrent or risky edits, run `wt switch -c "$BRANCH"` only if [worktrunk](https://github.com/max-sixty/worktrunk) is installed (note: on Windows, `WindowsApps\wt.EXE` is Windows Terminal, not `worktrunk`); otherwise use `git worktree add "../$BRANCH" -b "$BRANCH" <base-branch>`. Optional hydration config: [`templates/wt.toml`](../templates/wt.toml).
+1. **Branch & worktree isolation:** When isolating concurrent or risky edits, run `wt switch -c "$BRANCH"` only if `worktrunk` is installed (note: on Windows, `WindowsApps\wt.EXE` is Windows Terminal, not `worktrunk`); otherwise use `git worktree add "../$BRANCH" -b "$BRANCH" <base-branch>`. Optional secret-free, non-executing template: [`templates/wt.toml`](../templates/wt.toml) (never auto-copy secret files or auto-run install hooks).
 2. **Deep modules & TDD:** Design deep modules (small, clean interfaces hiding thorough internals) and drive changes with risk-proportionate Red-Green-Refactor cycles (`implement` / `tdd`). For UI or browser automation, prefer semantic/DOM-first selectors with coordinate fallback only when necessary.
 3. **3-strike circuit breaker:** After 3 failed attempts on the same error, stop iterating patches; diagnose from fresh evidence (`diagnosing-bugs`) or rewind to a clean baseline.
 4. **Toolchain conservation:** Preserve the repository's existing stack. Adopt alternative bundlers or doc engines (such as Rsbuild/Rslib/Rspress/Rsdoctor) only for a demonstrated technical need, and measure build/HMR behavior instead of assuming wins.
