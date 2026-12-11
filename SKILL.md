@@ -1,44 +1,50 @@
 ---
 name: magic-prompt-skill
-description: Detect the current state of a task and take the next useful step, from brainstorming through implementation and independent review, with or without external skills. Use when explicitly invoked as /magic-prompt-skill or /kickoff, or selected by the host for end-to-end software and project work.
+description: "Resume or start software and project work from current evidence—routing across framing, debugging, planning, implementation, verification, and independent review with or without external skills. Use when explicitly invoked as /magic-prompt-skill or /kickoff, or when the user asks to kick off an initiative or resume an in-progress ticket, diff, or PR end-to-end."
+license: MIT
 ---
 
 # Magic Prompt
 
-One entry point, not a mandatory pipeline. Recover the work in progress, choose the next useful step, act, and re-evaluate after new evidence. Use the same entry point for an idea, a ticket, a partial diff, or a PR. No plugin, tracker, external skill, model family, or agent runner is required.
+One entry point, not a rigid pipeline. Inspect current evidence, pick the shortest step that handles the risk, act, and re-evaluate after new results. Use the same entry point for a rough idea, ticket, partial diff, or PR. No plugin, tracker, external skill, model family, or agent runner is required.
 
 ## 1. Recover state before asking
 
-Start read-only. Read the current request and the project's instructions. Use only relevant, accessible sources: linked issue/PR, approved brief or `intent.md`, checkpoints, branch status and diff, recent commits, and actual test or CI results. In non-code work use the equivalent evidence from the deliverable. A ticket label, a prior claim, or a passing test from another revision is not proof of completion. Artifacts show what happened; the user and authorized project decisions determine what should happen. If they conflict, don't silently change scope or overwrite work.
+Start read-only. Read the user request, project instructions, and only relevant accessible sources: linked issue/PR, approved brief or `intent.md`, checkpoints, branch status and diff, recent commits, and test or CI results (or equivalent deliverable evidence for non-code work). A ticket label, prior claim, or passing check on an older revision is not proof of completion.
 
-Identify the deliverable, why it matters, boundaries, and a check for success. Infer from evidence first. Ask one question at a time, with a recommended default, only when missing information would change the outcome or proceeding would be unsafe. For a low-risk reversible assumption, state it and proceed. Never ask again for a decision already made within the same scope. Existing approvals do not authorize a wider scope or a new installation.
+Artifacts record what happened; the user and authorized project decisions define what should happen. If evidence conflicts (such as a stale ticket versus the current diff), surface the conflict and ask one clarifying question before editing or overwriting work. Before designing or building something new, check what already exists in the repository (code, modules, tests, conventions).
+
+Frame the deliverable, why it matters, boundaries, and a check for success. Infer from evidence first. Ask one question at a time, with a recommended default, only when missing information changes the outcome or proceeding is unsafe. State low-risk reversible assumptions and proceed. Never re-ask a settled decision; existing approvals never widen scope or authorize installs.
 
 ## 2. Route by evidence, not by phase order
 
 | What the evidence says | Next action |
 | --- | --- |
-| Goal or audience is unclear | Brainstorm, compare the shortest viable approaches, and resolve the decision that changes the result. |
-| Goal is clear but approach or acceptance is materially uncertain | Write a short plan with acceptance evidence; get approval where required and seek critique for a consequential decision. |
-| Scope is clear and the work has not started | For a small reversible change, work directly; otherwise run the next approved plan step. |
-| A partial implementation already exists | Compare it to intent, preserve unrelated changes, reproduce a reported failure if relevant, and continue the first evidenced gap. |
-| Implementation appears complete but review or verification is missing | Inspect the diff against the criteria, run the project's own checks, and use independent review when warranted and available. |
-| Review or a check finds a real defect | Return to the smallest corrective implementation step and re-run the relevant checks. |
-| Acceptance is evidenced | Report the result and the evidence; don't reopen brainstorming or invent work. |
+| Goal or audience is unclear | Brainstorm, compare the shortest viable options, and resolve the decision that changes the outcome. |
+| Bug or failure with unknown root cause | Reproduce the failure first, isolate the root cause from evidence before editing, then apply the smallest fix and regression check. |
+| Goal is clear, but approach or acceptance is materially uncertain | Write a short plan with acceptance evidence; obtain approval where required and critique consequential choices. |
+| Scope is clear and work has not started | Implement small reversible changes directly; otherwise run the next approved plan step. |
+| Partial implementation already exists | Compare against intent, preserve unrelated changes, and close the first evidenced gap. |
+| Implementation appears complete, but verification or review is missing | Inspect the current diff against acceptance criteria, run native checks, and seek independent review when warranted and available. |
+| Verification or review finds a real defect | Return to the smallest corrective step and re-run the relevant checks. |
+| Acceptance is evidenced on the current state | Report the verified result and evidence; do not reopen brainstorming or invent work. |
 
-If helpful, print one line: **State → next action → evidence**. Scale orchestration to risk: no council, ticket, or separate plan for a trivial fix; use an authorized tracker for multi-session work if one exists, otherwise keep one compact checkpoint with intent, evidence, and next step in the conversation or an appropriate project note. Respect approval boundaries for consequential actions; a plan or review is not permission to publish, deploy, or commit.
+When multiple states apply, resolve them in priority order: blocking ambiguity or conflict → failing reproduction → smallest implementation gap → verification and review. If helpful, print one line: **State → next action → evidence**. Scale governance to risk: skip councils, tickets, or separate plans for trivial fixes; use an authorized tracker for multi-session work or keep one compact checkpoint. Respect approval boundaries: a plan or review is not permission to commit, push, publish, or deploy.
 
 ## 3. Resolve tools for the next action only
 
-Native tools and project checks are valid by themselves. Check the host's available tool/skill inventory first; if needed, an optional [read-only Doctor](scripts/doctor.py) can check paths on disk, not whether the active host has loaded a skill. Prefer a relevant installed skill over new dependencies. Use capabilities rather than fixed brands: framing, planning, debugging, implementation, verification, independent critique. Don't run discovery or do tool setup just because a phase has a name.
+Native tools and project checks are valid by themselves. Check the host's active tool/skill inventory first; an optional [read-only Doctor](scripts/doctor.py) checks skill files on disk (`--only`, `--root`) and PATH tools (`--tools`, `--json`), not runtime activation. Prefer an already-available skill over new dependencies, and think by capability (framing, diagnosis, planning, implementation, verification, independent critique) rather than fixed providers.
 
-If a missing skill would materially improve the next step, use the host's discovery surface or `find-skills` if already available. If neither exists, search official sources directly when the host can browse; otherwise use the native fallback and say what couldn't be looked up. [Discovery and install protocol](references/skill-discovery.md) defines how to evaluate a candidate, ask permission, and continue when installation is declined or unavailable. Don't reveal private project context to a public discovery service.
+If a missing skill would materially improve the next step, check the host catalog or an existing `find-skills`, or browse official sources when allowed; never reveal private ticket text, credentials, or customer data while searching. Follow the [skill discovery protocol](references/skill-discovery.md) before any install and fall back explicitly if declined or unavailable.
 
-## 4. Execute and review proportionately
+## 4. Execute, recover, and review proportionately
 
-Use the project's existing tools and stack. For a bug, reproduce the failure if practical; for new behavior, add a focused regression check before the change when feasible. Independently critique a consequential plan before implementation if a separate reviewer is available and authorized. After implementation, verify against the criteria and ask an independent reviewer, if warranted and authorized, to inspect the scope, acceptance evidence, and failure modes. Keep the builder and reviewer distinct; share only the authorized minimal context. If there is no separate reviewer, do a distinct self-review and identify it as such. If independent review is required by the user or project, self-review cannot substitute for it.
+Keep the project's existing stack and preserve unrelated work. Reproduce bugs first and add focused regression checks when feasible. After 3 failed attempts on the same error or dead-end approach, apply a circuit breaker: stop patching, isolate the root cause from fresh evidence, or rewind to the last clean state and re-frame before retrying.
 
-For complex work, [the advanced playbook](references/advanced-workflows.md) contains optional examples for councils, governance, TDD, and cross-agent review. The routing and approval rules above take precedence. No fixed providers or toolchain are mandatory.
+Seek independent review for plans or diffs when warranted and authorized—especially for security or auth, billing or money, destructive or schema migrations, public API or contract changes, multi-file architectural edits, or when explicitly required. Keep builder and reviewer distinct with minimal authorized context; if no separate reviewer is available, run a distinct self-review pass and label it explicitly (self-review never substitutes where independent review is required).
+
+When drafting `intent.md`, specs, or agent instructions, apply [clear-instructions guidelines](references/clear-instructions.md). For complex work, [optional advanced workflows](references/advanced-workflows.md) provide replaceable recipes for councils, gates, worktrees, cost-tiered roles, and evidence logs; the routing and approval rules above take precedence.
 
 ## 5. Stop with evidence, not a completion claim
 
-Report what changed, the exact check or artifact and its result, and any material limitation (for example, machine tests passed but independent review wasn't available). For longer work capture only meaningful steps and whether the skill was used, declined, unavailable, or replaced by a native fallback. Never claim an install, review, test or result that you have not observed.
+Report what changed, the exact checks run after the final edit and their observed results, and any material limitation (for example, local tests passed while independent review or a live host check was unavailable). On longer work, log meaningful steps and whether optional skills were used, declined, unavailable, or replaced by a native fallback. Never claim an install, review, command, or test result you have not observed.

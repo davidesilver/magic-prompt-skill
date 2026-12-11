@@ -1,86 +1,78 @@
-# Optional advanced workflows
+# Optional Advanced Workflows
 
-Optional reference for complex tasks. The core skill decides if and when these examples apply. Capabilities and tools below are replaceable; never assume a provider is present or authorized.
+Optional modular recipes for complex, high-risk, or multi-stage initiatives. The core rules in [SKILL.md](../SKILL.md) take precedence. Capabilities and tool names below are replaceable examples—never assume any external provider is installed or authorized.
 
-## Esempi di guardrail
+## Session & Telemetry Guardrails
 
-- Modello ed effort della sessione restano quelli in uso. Niente cambi a meta' lavoro.
-- Dimensionamento del modello a inizio sessione: classifica il lavoro per peso e rischio (meccanico / ordinario / difficile / critico, in linea con la tabella di routing) e dichiara in una riga il modello consigliato: il piu' potente dove rischio o complessita' lo richiedono, altrove il piu' leggero che regge quel rischio.
-- Se il runtime non lascia scegliere il modello all'agente, dillo e registra il consiglio per l'utente: niente finzione.
-- Leggere questo file non equivale a eseguirlo. Ogni passaggio dichiarato completato richiede un artefatto o un comando/prova nel Registro.
-- Le soglie di contesto (50%/60%) richiedono telemetria reale. Se il runtime non la espone, dichiaralo e applica solo azioni che il coordinatore puo' eseguire (es. `handoff` a fine task o a contesto lungo).
-- Verifica hook e strumenti attivi nel runtime. Se assenti: "non disponibile", niente finzione.
-- Nessuna interfaccia grafica senza schizzo ASCII approvato.
-- Approvazioni gia' espresse dall'utente nel messaggio valgono: non richiederle.
+- Keep the active session model and effort setting stable; avoid switching mid-task unless explicitly requested.
+- If you advise on model tiering at session start, classify the work by risk and weight (mechanical, ordinary, complex, critical) and state the recommendation in one line; if the host controls model selection, note the constraint honestly without pretending to switch models.
+- Never claim context-window thresholds (e.g., 50% or 60% handoff triggers) unless real telemetry is visible in the runtime; otherwise apply only actions you can directly observe, such as writing a clean handoff note at task boundaries.
+- Report missing hooks, runners, or tools as unavailable rather than simulating them.
+- Sketch an ASCII wireframe and get alignment before building non-trivial graphical interfaces.
+- Honor approvals the user already gave in their prompt instead of re-asking.
 
-## Preflight opzionale
+## Task-Sized Routing & Anti-Reinvention
 
-Verifica la disponibilità nel runtime. Il [protocollo di discovery](skill-discovery.md) copre gli strumenti mancanti.
+Choose the shortest workflow that handles the risk and state it in one line before starting:
 
-## Routing per task
+| Situation | Optional recipe |
+| --- | --- |
+| Small edit, isolated bug, doc update | Work directly; use structured debugging (`diagnosing-bugs`) if root cause is unknown. No council. |
+| Ambiguous requirements | Framing + breadth/frontier mapping (`wayfinder`) + relentless Q&A (`grill-me`), one decision round or question at a time with recommended defaults. |
+| Significant architectural trade-off | Convene an engineering critique (`llm-council`) scoped to that specific decision. |
+| Concrete commercial decision (pricing, offer, positioning) | Run a business stress-test (`roast-room`), sized by reversibility and cost, grounded in authorized product/strategy files in the workspace. |
+| Distinct technical and commercial decisions | Run each critique separately so concerns stay sharp. |
 
-Scegli il percorso piu' corto che regge il rischio, dichiaralo in una riga.
+Classify non-trivial efforts explicitly as `Spike`, `Bounded`, or `Architectural`. Before designing from scratch, inspect what already exists in the repository (or use repository/skill discovery helpers such as `ponytail` or `skill-compass` if installed) and check alignment with any authorized project strategy brief. Missing optional skills follow the [skill discovery protocol](skill-discovery.md).
 
-| Task | Percorso |
-|---|---|
-| Piccolo intervento, bug limitato, modifica documentale | Diretto. `diagnosing-bugs` se bug. Nessun council. |
-| Requisiti ambigui | `brainstorming` + `/wayfinder` + `/grill-me` (una domanda alla volta, con risposta consigliata). |
-| Decisione architetturale significativa | `/llm-council` sulla decisione. |
-| Decisione commerciale concreta (prezzo, offerta, posizionamento) | `/roast-room`, modalita' scelta per reversibilita' e costo; leggere roster e brain. |
-| Due decisioni distinte, una tecnica e una commerciale | Entrambi i council, uno per decisione. |
+## Proportionate Approval Gates
 
-Classifica a voce: Spike, Bounded o Architectural. Principio anti-rifacimento: prima di progettare da zero verifica cio' che esiste gia' nel repo (`ponytail`), in `awesome-llm-apps` per app LLM, o tramite `/skill-compass`. Se esiste un brief strategico autorizzato, verifica che l'iniziativa serva le priorità.
+- **Gate 1 (Scope & Map):** Confirm destination, scope boundaries, and open decisions before running heavy councils or writing code on non-trivial work.
+- **Gate 2 (Council Synthesis):** Summarize agreements, disagreements, and blind spots—only when a council was actually convened.
+- **Gate 3 (Contract & Tests):** Confirm `intent.md` and the proposed test plan before modifying production behavior on multi-step initiatives.
 
-## Gate (proporzionati)
+For small or already-approved changes, collapse to one gate or proceed directly.
 
-- **Gate 1**: Destinazione, scope e mappa decisioni, per lavori non banali. Niente council o codice prima del via.
-- **Gate 2**: sintesi del council (accordi, scontri, punti ciechi). Solo se un council e' stato convocato.
-- **Gate 3**: `intent.md` e batteria di test TDD proposta, prima di toccare codice di produzione.
+## Governance & Adaptive Spec Checklist
 
-Task piccoli: un solo gate o nessuno, se l'utente ha gia' dato l'ok.
+For multi-step or multi-session projects, maintain a concise `intent.md` at the repo root capturing verbatim requirements, non-negotiable constraints, explicit non-goals, and measurable acceptance criteria.
 
-## Governance
+Extend `intent.md` with only the sections the task touches:
+- Full application: Product brief (what/who), technical design (components/seams), user flow (screens and actions), design brief, backend schema, and incremental delivery plan.
+- Focused change: only the affected sections (often just acceptance criteria and impacted interfaces).
 
-`intent.md` in radice: requisiti verbatim, vincoli non negoziabili, fuori scope, criteri di accettazione misurabili.
+Keep `CLAUDE.md` or `AGENTS.md` current (tracker conventions, domain glossary, ADRs) using your host setup or available workflow skills after verifying real installed names. Use [clear-instructions.md](clear-instructions.md) when writing `intent.md`, `CLAUDE.md`/`AGENTS.md`, or agent runbooks (not for marketing or legal contracts).
 
-Checklist spec adattiva (estende `intent.md`, non e' una fase ne' un set fisso di documenti): per un'app completa copri PRD (cosa fa e per chi), TRD (da quali componenti e' fatta), flusso app (ogni schermata, ogni click), design brief, schema backend e piano incrementale. Per una modifica piccola solo gli aspetti che tocca. Aggiorna `CLAUDE.md`/`AGENTS.md` (issue tracker, glossario, ADR) con `/claude-code-setup` o i metodi Pocock disponibili, verificando i nomi reali delle skill nel runtime.
-Per scrivere intent.md, CLAUDE.md/AGENTS.md e istruzioni destinate ad agenti o persone: [istruzioni-chiare.md](istruzioni-chiare.md) (principi di chiarezza, prompt di riscrittura e verifica obbligatoria prima dell'uso). Non per testi legali o di marketing.
+## Implementation, Isolation & Verification
 
+1. **Branch & worktree isolation:** When isolating concurrent or risky edits, run `wt switch -c "$BRANCH"` only if [worktrunk](https://github.com/max-sixty/worktrunk) is installed (note: on Windows, `WindowsApps\wt.EXE` is Windows Terminal, not `worktrunk`); otherwise use `git worktree add "../$BRANCH" -b "$BRANCH" <base-branch>`. Optional hydration config: [`templates/wt.toml`](../templates/wt.toml).
+2. **Deep modules & TDD:** Design deep modules (small, clean interfaces hiding thorough internals) and drive changes with risk-proportionate Red-Green-Refactor cycles (`implement` / `tdd`). For UI or browser automation, prefer semantic/DOM-first selectors with coordinate fallback only when necessary.
+3. **3-strike circuit breaker:** After 3 failed attempts on the same error, stop iterating patches; diagnose from fresh evidence (`diagnosing-bugs`) or rewind to a clean baseline.
+4. **Toolchain conservation:** Preserve the repository's existing stack. Adopt alternative bundlers or doc engines (such as Rsbuild/Rslib/Rspress/Rsdoctor) only for a demonstrated technical need, and measure build/HMR behavior instead of assuming wins.
+5. **Native verification:** Discover and run the repository's native build, typecheck, and test commands (`pytest`, `npm test`, `cargo test`, etc.). For web UI visual checks, use the host's built-in browser tool/subagent or local Playwright rather than delegating verification to external meta-routers.
+6. **Independent cross-family review:** For high-risk changes, inspect the final diff against every `intent.md` criterion using a distinct reviewer session (for example, `/claudex-loop` with cost-tiered roles below). Never count the builder as an independent inspector.
+7. **Pre-commit prose polish:** Run `unslop` (if available) on commit messages, PR descriptions, and modified documentation.
 
-## Implementazione
+## Cost-Tiered Roles (Capable Inspector, Economical Builder)
 
-1. Isolamento branch quando serve: `wt switch -c "$BRANCH"` solo se `worktrunk` e' installato (su Windows `WindowsApps\wt.EXE` e' Windows Terminal, non `worktrunk`), altrimenti `git worktree add "../$BRANCH" -b "$BRANCH" <base-branch>`. Template `templates/wt.toml` opzionale.
-2. `/implement` con deep modules (interfaccia semplice, interno robusto) e TDD proporzionato al rischio: Red, Green, Refactor. Dynamic-First, Coordinate-Fallback solo per UI/automazione.
-3. 3 fallimenti sullo stesso errore: stop e `diagnosing-bugs`, non altri giri.
-4. Toolchain: conserva quella esistente. Rsbuild/Rslib/Rspress/Rsdoctor solo per un bisogno tecnico dimostrato (progetto nuovo senza bundler, libreria da pubblicare, regressione di bundle misurata). Nessuna promessa di startup o HMR: si misura.
-5. Verifica nativa del repository: individua ed esegui build, typecheck e test suite locali (`pytest`, `npm test`, `cargo test`, ecc.). Solo per UI web con smoke test visivo, usa lo strumento browser nativo dell'host (su Antigravity il subagent `browser`, altrove Playwright/CLI locale); non delegare build o smoke test a meta-router esterni.
-6. Review indipendente `/claudex-loop` contro ogni criterio di `intent.md`, con ruoli per costo (sezione sotto): costruisce il livello piu' economico che regge il rischio, ispeziona Claude in sessione nuova. Mai lo stesso agente come builder e ispettore.
-7. Pulizia testi pre-commit/PR: applica `unslop` (se disponibile) su commit message, PR e documentazione modificata.
+Principle: assign the most capable available reviewer to inspect risk, and the most economical builder that can reliably execute the work. Verify actual cost and availability in the active runtime rather than assuming them.
 
-## Ruoli per costo (builder economico, revisore capace)
+| Tier | Work profile | Builder | Inspector (fresh session) |
+| --- | --- | --- | --- |
+| 0 | Mechanical routing or classification with explicit criteria | Local model if running | Coordinator re-checks the choice; no delegated approval |
+| 1 | Simple or repetitive: fixtures, renames, docs, isolated tested helpers | Economical fast runner (e.g. `agy`, `builder=antigravity`) | Peer runner for low risk, otherwise strongest reviewer |
+| 2 | Ordinary implementation with clear criteria and tests | Mid-tier builder (e.g. `codex`, `builder=codex`) | Strongest reviewer (e.g. Claude in a fresh session) |
+| 3 | Architecture, security, billing, migrations, ambiguous or irreversible work | Strongest builder (e.g. Claude) | Independent cross-family inspector in a fresh session + coordinator verification |
 
-Principio: il revisore e' il modello piu' capace, il builder il piu' economico che regge il rischio. Costo e capacita' si verificano nel runtime, non si assumono.
+- **Local models:** Before assigning Tier 0, verify loaded models (`lms ls`, `ollama list`; `doctor.py --tools` only checks if binaries exist on `PATH`). Fall back to Tier 1 if none are available. Local models propose only and never approve reviews or handle high-risk/irreversible actions.
+- **Cross-agent review hint:** Pass `builder=codex|antigravity` when invoking `/claudex-loop` if that skill is installed.
+- **Unavailable tiers:** If a tier's CLI is absent, quota-limited, or unstarted, state the gap explicitly and escalate one tier rather than simulating execution.
+- **Attribution:** Record both requested and observed builder/inspector roles in the evidence log.
 
-| Livello | Lavoro | Builder | Ispettore (sessione nuova) |
-|---|---|---|---|
-| 0 | Decisioni meccaniche: classificare, instradare, scegliere tra opzioni con criteri espliciti | Modello locale se presente | Il coordinatore ricontrolla la scelta; nessuna approvazione delegata |
-| 1 | Semplice o ripetitivo: fixture, rename, doc, estrazione, helper isolato con test | Antigravity (`agy`, `builder=antigravity`) | Codex se il rischio e' basso, altrimenti Claude |
-| 2 | Implementazione ordinaria con criteri e prove chiari | Codex (`builder=codex`) | Claude (con `builder=codex` l'ispettore di claudex-loop e' gia' Claude) |
-| 3 | Architettura, sicurezza, soldi, migrazioni, lavoro ambiguo o irreversibile | Claude | Codex o Antigravity in sessione nuova, piu' prove del coordinatore |
+## Evidence Log & Wrap-Up
 
-- Modelli locali: prima di assegnare il livello 0 elenca cio' che c'e' (`lms ls`, `ollama list`; `doctor.py` segnala solo se le CLI esistono). Se non ce n'e', il livello 0 passa al livello 1. Il modello locale non decide su rischio alto o azioni irreversibili e non approva review: propone, il coordinatore verifica.
-- Passa `builder=codex|antigravity` a `/claudex-loop`. Le revisioni del piano restano al peer provider della skill (cambiare chi pianifica richiede di aprire la conversazione nell'altro host).
-- Se un livello non e' disponibile (CLI assente, quota esaurita, modello locale non avviato): dichiaralo e sali di un livello, senza finzione e senza cambiare modello a meta' sessione.
-- Il Registro prove riporta per ogni passaggio builder e ispettore effettivi (modello richiesto e osservato).
+For complex multi-step work, record one concise line per meaningful step in `kickoff-log.md` or the final report:
 
-## Registro prove (obbligatorio)
+`skill or step | resolved path | reason | status (executed / skipped + reason / blocked) | artifact | command or proof`
 
-Una riga per passaggio, in `kickoff-log.md` del progetto o nel messaggio finale:
-
-`skill | percorso risolto | motivo | stato (eseguita / saltata + motivo / bloccata) | artefatto | comando o prova`
-
-Nessun passaggio "completato" senza prova. Per enforcement rigido serve un runner che valida lo stato, non Markdown.
-
-## Chiusura
-
-Riepilogo diff, risultati dei comandi di prova, ticket wayfinder chiusi, pulizia worktree effimeri (`wt remove` o `git worktree remove`). Poi `/handoff` se il contesto e' lungo.
+Never mark a step complete without an observed artifact or command result; strict enforcement requires a programmatic runner rather than Markdown instructions alone. At wrap-up, summarize the diff and check outputs, close resolved decision tickets, remove ephemeral worktrees (`wt remove` or `git worktree remove`), and create a `/handoff` note if resuming later.
