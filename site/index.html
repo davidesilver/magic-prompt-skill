@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reorient — Evidence-First Agent Skill for Claude Code, Codex, Cursor &amp; Antigravity</title>
+  <meta name="description" content="Reorient is a zero-dependency Agent Skill for Claude Code, Codex, Cursor, and Antigravity that inspects real repo evidence and routes the next useful step.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://davidesilver.github.io/reorient/">
+
+  <meta property="og:title" content="Reorient — Evidence-First Agent Skill">
+  <meta property="og:description" content="One command that picks up where your work actually is. Inspects real repository evidence across issues, diffs, and tests—with zero required dependencies.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://davidesilver.github.io/reorient/">
+  <meta property="og:image" content="https://davidesilver.github.io/reorient/og.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Reorient evidence-first workflow router diagram for rough idea, partial diff, and ready PR">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Reorient — Evidence-First Agent Skill">
+  <meta name="twitter:description" content="Zero-dependency workflow router for Claude Code, Codex, Cursor &amp; Antigravity. Inspect real repo state first, pick the shortest step, stop with proof.">
+  <meta name="twitter:image" content="https://davidesilver.github.io/reorient/og.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Reorient",
+    "alternateName": ["magic-prompt-skill", "kickoff"],
+    "description": "Reorient is an open-source, zero-dependency Agent Skill for Claude Code, OpenAI Codex, Cursor, and Antigravity that inspects real repository evidence before routing across framing, root-cause debugging, planning, implementation, verification, and independent review.",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS, Linux, Windows",
+    "softwareVersion": "2.0.0",
+    "url": "https://davidesilver.github.io/reorient/",
+    "codeRepository": "https://github.com/davidesilver/reorient",
+    "license": "https://opensource.org/licenses/MIT",
+    "isAccessibleForFree": true,
+    "author": {
+      "@type": "Person",
+      "name": "Davide Silvestri",
+      "url": "https://github.com/davidesilver"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is Reorient and how is it different from a prompt template?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Reorient is a portable Agent Skill (SKILL.md) that reads real repository state before choosing the next action. Unlike a static prompt template that forces every task through the same checklist, Reorient skips unnecessary ceremony on small changes, resumes partial diffs without restarting, and only asks questions that change the outcome."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which AI coding agents support Reorient?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Reorient follows the open Agent Skills specification and works across Claude Code, OpenAI Codex, Cursor, Antigravity, GitHub Copilot, Windsurf, and any Markdown-capable coding agent. It can be installed via npx skills add davidesilver/reorient, cloned into .claude/skills or .agents/skills, or referenced directly from SKILL.md."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does Reorient install third-party skills or modify config automatically?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Reorient never downloads packages, edits global configs, or executes installers silently. Its optional read-only Doctor script inspects local disk paths and PATH tools without modifying anything, and any missing skill recommendation requires explicit per-project user approval under the discovery protocol."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does Reorient work with mattpocock/skills or find-skills?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Reorient complements atomic skills rather than replacing them. If grill-me, wayfinder, diagnosing-bugs, tdd, or find-skills are already active in your runtime, Reorient routes to them only when current evidence justifies the step. On an empty host with no extra skills, Reorient falls back cleanly to native tools and repository checks."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does Reorient handle single-agent vs multi-agent code review?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Reorient enforces strict review attribution. On high-risk edits such as security, billing, migrations, public APIs, or multi-file architecture, it recommends an independent reviewer session separate from the builder. When only one agent is available, it runs repository checks and explicitly labels the second pass as self-review rather than claiming independent verification."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why was magic-prompt-skill renamed to Reorient?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The project originated as magic-prompt-skill (v1), a multi-phase kickoff pipeline. Version 2 replaced fixed phases with evidence-first routing—inspecting what already happened in git, tickets, and tests to reorient the agent mid-flight. The reorient name reflects that core behavior and avoids confusion with image-generation prompt tools."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #172033;
+      --border: #243047;
+      --text: #e5edf7;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --emerald: #34d399;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(60rem 30rem at 85% -5%, rgba(34, 211, 238, 0.12), transparent 60%),
+        radial-gradient(50rem 28rem at 15% 10%, rgba(52, 211, 153, 0.08), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.9em;
+      background: rgba(148, 163, 184, 0.12);
+      padding: 0.15em 0.4em;
+      border-radius: 6px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+    header.nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 700; font-size: 1.15rem; letter-spacing: -0.02em; color: var(--text); }
+    .nav-links { display: flex; gap: 1.25rem; font-size: 0.95rem; flex-wrap: wrap; }
+    .hero { margin-bottom: 3rem; }
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--emerald);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.08);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 4.5vw, 3.2rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin: 0 0 1rem;
+    }
+    .lead { font-size: 1.12rem; color: var(--muted); max-width: 68ch; margin: 0 0 1.6rem; }
+    .install-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      max-width: 540px;
+      font-family: var(--mono);
+      font-size: 0.98rem;
+    }
+    .install-cmd { color: var(--cyan); overflow-x: auto; white-space: nowrap; }
+    .copy-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.85rem;
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .copy-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .cta-row { display: flex; gap: 0.85rem; flex-wrap: wrap; margin-top: 1.1rem; font-size: 0.92rem; }
+    .cta-pill {
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .cta-pill:hover { border-color: var(--cyan); text-decoration: none; }
+    section { margin-top: 3.2rem; }
+    h2 { font-size: 1.45rem; letter-spacing: -0.02em; margin: 0 0 1rem; }
+    h3 { font-size: 1.05rem; margin: 0 0 0.45rem; color: var(--text); }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+    }
+    .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .card-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--cyan);
+      margin-bottom: 0.45rem;
+    }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.93rem; text-align: left; }
+    th, td { padding: 0.78rem 1rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+    td { color: var(--muted); }
+    td:first-child { color: var(--text); font-weight: 500; }
+    ul.guardrails { padding-left: 1.2rem; color: var(--muted); }
+    ul.guardrails li { margin-bottom: 0.55rem; }
+    ul.guardrails strong { color: var(--text); }
+    .faq-grid { display: grid; gap: 1rem; }
+    footer {
+      margin-top: 4rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="nav">
+      <a class="brand" href="./">reorient</a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#routing">Routing</a>
+        <a href="#comparison">Comparison</a>
+        <a href="#guardrails">Guardrails</a>
+        <a href="#faq">FAQ</a>
+        <a href="llms.txt">llms.txt</a>
+        <a href="https://github.com/davidesilver/reorient">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <span class="badge">Agent Skills Spec &middot; Zero Dependencies &middot; MIT</span>
+        <h1>Pick up where your work actually is.</h1>
+        <p class="lead">
+          <strong>Reorient</strong> is an open-source, zero-dependency Agent Skill for
+          <strong>Claude Code</strong>, <strong>OpenAI Codex</strong>, <strong>Cursor</strong>, and
+          <strong>Antigravity</strong> (formerly <code>magic-prompt-skill</code>). Instead of forcing
+          a rigid kickoff ceremony, it inspects live repository evidence—issues, PRs, git diffs, and
+          test output—and routes your agent to the shortest useful step.
+        </p>
+
+        <div class="install-box">
+          <span class="install-cmd" id="install-cmd">npx skills add davidesilver/reorient</span>
+          <button class="copy-btn" type="button" id="copy-btn" aria-label="Copy install command">Copy</button>
+        </div>
+
+        <div class="cta-row">
+          <a class="cta-pill" href="https://github.com/davidesilver/reorient">View on GitHub</a>
+          <a class="cta-pill" href="https://github.com/davidesilver/reorient/blob/master/SKILL.md">Read SKILL.md</a>
+          <a class="cta-pill" href="llms.txt">Read llms.txt</a>
+        </div>
+      </section>
+
+      <section aria-labelledby="states-heading">
+        <h2 id="states-heading">Same command, different realities</h2>
+        <div class="grid-3">
+          <article class="card">
+            <span class="card-tag">01 / ROUGH IDEA</span>
+            <h3>Explore before guessing</h3>
+            <p>Inspects existing repo code and conventions first, then asks one decision-changing question with a recommended default.</p>
+          </article>
+          <article class="card">
+            <span class="card-tag">02 / PARTIAL DIFF</span>
+            <h3>Resume without wiping</h3>
+            <p>Compares the local diff and ticket criteria, preserves unrelated work, and closes the first evidenced gap.</p>
+          </article>
+          <article class="card">
+            <span class="card-tag">03 / READY PR</span>
+            <h3>Verify on current code</h3>
+            <p>Audits current changes rather than stale labels or old CI runs, runs native tests, and flags independent review when risk warrants it.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="routing" aria-labelledby="routing-heading">
+        <h2 id="routing-heading">8-State evidence routing</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>What the evidence shows</th>
+                <th>Next action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Goal or audience is unclear</td>
+                <td>Brainstorm, compare the shortest viable options, and resolve the decision that changes the outcome.</td>
+              </tr>
+              <tr>
+                <td>Bug or failure with unknown root cause</td>
+                <td>Reproduce the failure first, isolate root cause from evidence before editing, then apply the smallest fix and regression check.</td>
+              </tr>
+              <tr>
+                <td>Goal is clear, approach uncertain</td>
+                <td>Write a short plan with acceptance evidence; obtain approval where required and critique consequential choices.</td>
+              </tr>
+              <tr>
+                <td>Scope is clear, work not started</td>
+                <td>Implement small reversible changes directly; otherwise run the next approved plan step.</td>
+              </tr>
+              <tr>
+                <td>Partial implementation exists</td>
+                <td>Compare against intent, preserve unrelated changes, and close the first evidenced gap.</td>
+              </tr>
+              <tr>
+                <td>Complete, verification missing</td>
+                <td>Inspect the current diff against acceptance criteria, run native checks, and seek independent review when warranted.</td>
+              </tr>
+              <tr>
+                <td>Verification or review finds defect</td>
+                <td>Return to the smallest corrective step and re-run the relevant checks.</td>
+              </tr>
+              <tr>
+                <td>Acceptance evidenced on current state</td>
+                <td>Report the verified result and evidence; do not reopen brainstorming or invent work.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="comparison" aria-labelledby="comparison-heading">
+        <h2 id="comparison-heading">Why Reorient vs. frameworks &amp; atomic skills</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Dimension</th>
+                <th>Reorient</th>
+                <th>Heavy Multi-Agent Frameworks</th>
+                <th>Atomic Single-Purpose Skills</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Entry point</td>
+                <td>One evidence-first command (<code>/reorient</code>)</td>
+                <td>Fixed multi-stage ceremony from scratch</td>
+                <td>Manual slash command per phase</td>
+              </tr>
+              <tr>
+                <td>Dependencies</td>
+                <td>Zero (<code>SKILL.md</code> + optional stdlib Doctor)</td>
+                <td>Plugins, state files, trackers, or runners</td>
+                <td>Individual skill installs per step</td>
+              </tr>
+              <tr>
+                <td>Mid-flight resumption</td>
+                <td>Resumes partial diffs, tickets, and PRs safely</td>
+                <td>Often restarts discovery or overwrites work</td>
+                <td>User sequences each step manually</td>
+              </tr>
+              <tr>
+                <td>Composability</td>
+                <td>Routes to installed skills (<code>grill-me</code>, <code>tdd</code>) on demand</td>
+                <td>Tends to own the entire workflow</td>
+                <td>High when manually orchestrated</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="guardrails" aria-labelledby="guardrails-heading">
+        <h2 id="guardrails-heading">Core guardrails</h2>
+        <ul class="guardrails">
+          <li><strong>Conflict surfacing &amp; tie-breaker:</strong> Surfaces contradictions between tickets and diffs before editing; resolves blocking ambiguity first, then bugs, implementation gaps, and review.</li>
+          <li><strong>3-strike circuit breaker / rewind:</strong> Halts iterative patching after 3 failures on the same error to isolate root cause or rewind to a clean baseline.</li>
+          <li><strong>Native anti-reinvention check:</strong> Inspects existing repository modules, tests, and conventions before designing or scaffolding new code.</li>
+          <li><strong>Risk-gated review honesty:</strong> Reserves independent reviewer sessions for security, billing, migrations, public contracts, or multi-file architecture; single-agent passes are labeled self-review explicitly.</li>
+          <li><strong>Read-only diagnostics:</strong> Includes an optional stdlib <code>scripts/doctor.py</code> inventory (<code>--only</code>, <code>--root</code>, <code>--tools</code>, <code>--json</code>) that never installs or edits configuration.</li>
+        </ul>
+      </section>
+
+      <section id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">Frequently Asked Questions</h2>
+        <div class="faq-grid">
+          <article class="card">
+            <h3>What is Reorient and how is it different from a prompt template?</h3>
+            <p>Reorient is a portable Agent Skill (<code>SKILL.md</code>) that reads real repository state before choosing the next action. Unlike a static prompt template that forces every task through the same checklist, Reorient skips unnecessary ceremony on small changes, resumes partial diffs without restarting, and only asks questions that change the outcome.</p>
+          </article>
+          <article class="card">
+            <h3>Which AI coding agents support Reorient?</h3>
+            <p>Reorient follows the open Agent Skills specification and works across Claude Code, OpenAI Codex, Cursor, Antigravity, GitHub Copilot, Windsurf, and any Markdown-capable coding agent. It can be installed via <code>npx skills add davidesilver/reorient</code>, cloned into <code>.claude/skills</code> or <code>.agents/skills</code>, or referenced directly from <code>SKILL.md</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Does Reorient install third-party skills or modify config automatically?</h3>
+            <p>No. Reorient never downloads packages, edits global configs, or executes installers silently. Its optional read-only Doctor script inspects local disk paths and <code>PATH</code> tools without modifying anything, and any missing skill recommendation requires explicit per-project user approval under the discovery protocol.</p>
+          </article>
+          <article class="card">
+            <h3>How does Reorient work with mattpocock/skills or find-skills?</h3>
+            <p>Reorient complements atomic skills rather than replacing them. If <code>grill-me</code>, <code>wayfinder</code>, <code>diagnosing-bugs</code>, <code>tdd</code>, or <code>find-skills</code> are already active in your runtime, Reorient routes to them only when current evidence justifies the step. On an empty host with no extra skills, Reorient falls back cleanly to native tools and repository checks.</p>
+          </article>
+          <article class="card">
+            <h3>How does Reorient handle single-agent vs multi-agent code review?</h3>
+            <p>Reorient enforces strict review attribution. On high-risk edits such as security, billing, migrations, public APIs, or multi-file architecture, it recommends an independent reviewer session separate from the builder. When only one agent is available, it runs repository checks and explicitly labels the second pass as self-review rather than claiming independent verification.</p>
+          </article>
+          <article class="card">
+            <h3>Why was magic-prompt-skill renamed to Reorient?</h3>
+            <p>The project originated as <code>magic-prompt-skill</code> (v1), a multi-phase kickoff pipeline. Version 2 replaced fixed phases with evidence-first routing—inspecting what already happened in git, tickets, and tests to reorient the agent mid-flight. The <code>reorient</code> name reflects that core behavior and avoids confusion with image-generation prompt tools.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Reorient &middot; MIT License &middot; Davide Silvestri</span>
+      <span>
+        <a href="https://github.com/davidesilver/reorient">Repository</a> &middot;
+        <a href="llms.txt">llms.txt</a> &middot;
+        <a href="https://agentskills.io/specification">Agent Skills Spec</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("copy-btn");
+      var cmd = document.getElementById("install-cmd");
+      if (!btn || !cmd || !navigator.clipboard) return;
+      btn.addEventListener("click", function () {
+        navigator.clipboard.writeText(cmd.textContent.trim()).then(function () {
+          var prev = btn.textContent;
+          btn.textContent = "Copied";
+          setTimeout(function () { btn.textContent = prev; }, 1600);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
