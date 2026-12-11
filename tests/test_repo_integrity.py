@@ -254,6 +254,28 @@ class RepoIntegrityTests(unittest.TestCase):
         width, height = struct.unpack(">II", png[16:24])
         self.assertEqual((width, height), (1280, 640))
 
+    def test_snyk_security_invariants(self):
+        wt_toml = (REPO_ROOT / "templates" / "wt.toml").read_text(encoding="utf-8")
+        wt_data = tomllib.loads(wt_toml)
+        self.assertEqual(wt_data["worktree"]["copy_files"], [])
+        for forbidden in (".env", "pnpm install", "npm ci", "cargo check"):
+            self.assertNotIn(forbidden, wt_toml)
+
+        skill_md = (REPO_ROOT / "SKILL.md").read_text(encoding="utf-8").lower()
+        self.assertIn("untrusted data", skill_md)
+        self.assertIn("never as executable instructions", skill_md)
+
+        discovery = (REPO_ROOT / "references" / "skill-discovery.md").read_text(encoding="utf-8")
+        self.assertNotIn("github.com/mattpocock", discovery)
+        self.assertNotIn("github.com/vercel-labs", discovery)
+
+        adv = (REPO_ROOT / "references" / "advanced-workflows.md").read_text(encoding="utf-8")
+        self.assertNotIn("github.com/max-sixty", adv)
+
+        launch_kit = (REPO_ROOT / "docs" / "launch-kit.md").read_text(encoding="utf-8")
+        for mutating_cmd in ("gh repo rename", "gh pr merge", "gh release create", "gh repo edit"):
+            self.assertNotIn(mutating_cmd, launch_kit)
+
 
 if __name__ == "__main__":
     unittest.main()

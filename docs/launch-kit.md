@@ -11,47 +11,16 @@ Checked against GitHub Search, GitHub Code Search (`filename:SKILL.md`), `skills
 
 ---
 
-## 2. Exact Launch Cutover Checklist (Execute in Order)
+## 2. Launch Status & Manual UI Checks
 
-**Important:** Complete the rename **before** merging and running the first `npx skills add` command. `skills.sh` indexes by `owner/repo/slug` and does not merge install counts across a later rename.
+The repository cutover (`davidesilver/reorient`, v2 merge to `master`, GitHub Pages via [`.github/workflows/pages.yml`](../.github/workflows/pages.yml), `v2.0.0` release, and initial `skills.sh` indexing) is complete. Remaining manual checks live in the UI and host terminal:
 
-1. **Run manual host acceptance scenarios (`Claude Code` + `Codex`)**
-   - Test the 3 demo states in [routing-scenarios.md](routing-scenarios.md) (`Rough idea`, `Half-built ticket`, `Ready PR`) and record a ~20-second terminal clip.
-2. **Rename the GitHub repository**
-   ```bash
-   gh repo rename reorient -R davidesilver/magic-prompt-skill
-   git remote set-url origin https://github.com/davidesilver/reorient.git
-   ```
-3. **Upload the 1280×640 Social Preview image**
-   - In GitHub: `Settings → General → Social preview → Edit → Upload an image...` and select [`site/og.png`](../site/og.png).
-4. **Mark PR #1 Ready for Review & merge to `master`**
-   ```bash
-   gh pr ready 1 -R davidesilver/reorient
-   gh pr merge 1 -R davidesilver/reorient --squash --delete-branch
-   ```
-5. **Enable GitHub Pages & set repository homepage**
-   - In GitHub: `Settings → Pages → Build and deployment → Source: GitHub Actions`.
-   - Wait for [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) to go green, verify `https://davidesilver.github.io/reorient/` and `https://davidesilver.github.io/reorient/llms.txt`, then set the homepage:
-   ```bash
-   gh repo edit davidesilver/reorient --homepage "https://davidesilver.github.io/reorient/"
-   ```
-6. **Publish Release `v2.0.0`**
-   ```bash
-   git checkout master && git pull
-   gh release create v2.0.0 -R davidesilver/reorient \
-     --title "Reorient v2.0.0 — Evidence-first Agent Skill" \
-     --notes "Rebranded from magic-prompt-skill to reorient. Evidence-first 8-state routing, 3-strike rewind circuit breaker, read-only doctor (--json/--tools), and zero required dependencies."
-   ```
-7. **Trigger `skills.sh` indexing & security audits**
-   - In a scratch project directory (with `DISABLE_TELEMETRY` unset):
-   ```bash
-   npx skills add davidesilver/reorient
-   ```
-   - Wait a few minutes for `skills.sh` telemetry + automatic partner audits (`Gen Agent Trust Hub`, `Socket`, `Snyk`, `Runlayer`, `ZeroLeaks`), then verify `https://skills.sh/davidesilver/reorient/reorient`.
-   - Once indexed, optionally add the `skills.sh` badge to [`README.md`](../README.md):
-   ```markdown
-   [![skills.sh](https://skills.sh/b/davidesilver/reorient)](https://skills.sh/davidesilver/reorient)
-   ```
+- **Manual host scenarios:** Run the 3 demo states in [routing-scenarios.md](routing-scenarios.md) (`Rough idea`, `Half-built ticket`, `Ready PR`) in Claude Code and Codex and record the ~20-second terminal clip.
+- **Social Preview:** Verify [`site/og.png`](../site/og.png) is configured under GitHub repository `Settings → General → Social preview`.
+- **Optional `skills.sh` badge:** Once partner security audits pass, you can add the `skills.sh` badge to [`README.md`](../README.md):
+  ```markdown
+  [![skills.sh](https://skills.sh/b/davidesilver/reorient)](https://skills.sh/davidesilver/reorient)
+  ```
 
 ---
 
@@ -61,7 +30,7 @@ Record one continuous terminal session showing `/reorient` adapting across three
 
 1. **0–6s (Rough idea: Product / Ops non-code):** Prompt `"/reorient Maybe we should validate a B2B customer delay-notification brief"` → agent checks existing workspace docs first and asks one decision-changing question (audience/channel rule with a default) without drafting outreach.
 2. **6–13s (Half-built ticket: Backend / CLI engineering):** Prompt `"/reorient Resume ticket #42"` on a branch with an existing retry/CLI diff and 1 failing test → agent keeps existing work intact, isolates the gap, patches, and runs the focused check.
-3. **13–20s (Ready PR: OSS Repo / Docs & CI review):** Prompt `"/reorient Check PR #7"` covering script and docs changes where CI ran only on an older commit → agent inspects the current diff, re-runs local checks, and reports verified results honestly.
+3. **13–20s (Ready PR: OSS Repo / Docs & CI review):** Prompt `"/reorient Review the current local diff for PR #7"` covering script and docs changes where CI ran only on an older commit → agent inspects the current diff, re-runs local checks, and reports verified results honestly.
 
 ---
 
