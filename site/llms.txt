@@ -1,0 +1,31 @@
+# Reorient
+
+> Reorient (formerly `magic-prompt-skill`; legacy entry aliases `/kickoff`, `/magic-prompt-skill`) is an open-source, zero-dependency Agent Skill for Claude Code, OpenAI Codex, Cursor, and Antigravity. It inspects live repository evidence—issues, PRs, git diffs, and test output—before routing to the shortest useful engineering step.
+
+## Install
+
+```bash
+npx skills add davidesilver/reorient
+```
+
+- Manual install: clone `https://github.com/davidesilver/reorient.git` into `.claude/skills/reorient`, `.agents/skills/reorient`, or `~/.gemini/config/skills/reorient`.
+- Core entrypoint: `/reorient` (or `$reorient` in Codex).
+
+## Core capabilities
+
+- Evidence-first routing across 8 states (unclear goal, unknown-cause bug, uncertain approach, clear new work, partial diff, unverified implementation, defect found, verified done) with deterministic priority tie-breaking.
+- Read-only state recovery and conflict surfacing when ticket claims diverge from the working diff.
+- 3-strike circuit breaker / rewind rule after repeated failures on the same error.
+- Anti-reinvention check against existing repository code before designing new work.
+- Risk-gated independent review (security, billing, migrations, public contracts, multi-file architecture) with honest self-review labeling when no second agent is available.
+- Scoped on-demand skill discovery that proposes one vetted candidate and waits for approval before any installation.
+
+## Primary documentation
+
+- [SKILL.md](https://github.com/davidesilver/reorient/blob/master/SKILL.md): Full agent routing instructions and guardrails.
+- [README.md](https://github.com/davidesilver/reorient/blob/master/README.md): Quick install, comparison vs heavy frameworks and atomic skills, and FAQs.
+- [Skill discovery protocol](https://github.com/davidesilver/reorient/blob/master/references/skill-discovery.md): Read-only capability search, vetting, and approval rules.
+- [Clear instructions](https://github.com/davidesilver/reorient/blob/master/references/clear-instructions.md): Adapted ASD-STE100 clarity guidelines for specs and agent runbooks.
+- [Optional advanced workflows](https://github.com/davidesilver/reorient/blob/master/references/advanced-workflows.md): Replaceable recipes for councils, gates, worktrees, and cost-tiered review roles.
+- [Routing scenarios](https://github.com/davidesilver/reorient/blob/master/docs/routing-scenarios.md): Nine manual acceptance scenarios across starting states.
+- [Read-only Doctor](https://github.com/davidesilver/reorient/blob/master/scripts/doctor.py): Optional stdlib inventory script (`--only`, `--root`, `--tools`, `--json`).

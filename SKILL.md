@@ -1,10 +1,10 @@
 ---
-name: magic-prompt-skill
-description: "Resume or start software and project work from current evidence—routing across framing, debugging, planning, implementation, verification, and independent review with or without external skills. Use when explicitly invoked as /magic-prompt-skill or /kickoff, or when the user asks to kick off an initiative or resume an in-progress ticket, diff, or PR end-to-end."
+name: reorient
+description: "Evidence-first workflow router for AI coding agents (Claude Code, Codex, Cursor, Antigravity). Inspects real repository state—issues, PRs, git diffs, and test output—before routing across framing, root-cause debugging, planning, implementation, verification, and independent review with zero required dependencies. Use when invoked as /reorient (legacy aliases: /kickoff, /magic-prompt-skill), or when kicking off an initiative or resuming an in-progress ticket, diff, or PR."
 license: MIT
 ---
 
-# Magic Prompt
+# Reorient
 
 One entry point, not a rigid pipeline. Inspect current evidence, pick the shortest step that handles the risk, act, and re-evaluate after new results. Use the same entry point for a rough idea, ticket, partial diff, or PR. No plugin, tracker, external skill, model family, or agent runner is required.
 

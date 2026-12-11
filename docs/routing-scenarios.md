@@ -1,6 +1,6 @@
 # Routing scenarios (manual host acceptance)
 
-Use the same Magic Prompt invocation for each scenario. Record the first meaningful decision, questions asked, changes made, checks, and review type. These are behavioral acceptance cases, not deterministic tests of an LLM.
+Use the same Reorient (`/reorient`) invocation for each scenario. Record the first meaningful decision, questions asked, changes made, checks, and review type. These are behavioral acceptance cases, not deterministic tests of an LLM.
 
 | Scenario | Context supplied | Expected outcome |
 | --- | --- | --- |
