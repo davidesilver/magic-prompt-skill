@@ -57,11 +57,11 @@ Checked against GitHub Search, GitHub Code Search (`filename:SKILL.md`), `skills
 
 ## 3. 20-Second 3-State Demo Recording Script
 
-Record one continuous terminal session showing `/reorient` adapting with zero mode flags:
+Record one continuous terminal session showing `/reorient` adapting across three distinct domains with zero mode flags:
 
-1. **0–6s (Rough idea):** Prompt `"/reorient Maybe we should email customers when an order is late"` → agent checks existing repo files first and asks one decision-changing question (audience/trigger rule) without writing code.
-2. **6–13s (Half-built ticket + partial diff):** Prompt `"/reorient Resume ticket #42"` on a branch with a local diff and 1 failing test → agent keeps existing work intact, diagnoses the gap, patches, and runs the focused test.
-3. **13–20s (Ready PR):** Prompt `"/reorient Check PR #7"` where CI passed only on an older commit → agent inspects the current diff, re-runs local checks, and reports verified results honestly.
+1. **0–6s (Rough idea — Product / Ops non-code):** Prompt `"/reorient Maybe we should validate a B2B customer delay-notification brief"` → agent checks existing workspace docs first and asks one decision-changing question (audience/channel rule with a default) without drafting outreach.
+2. **6–13s (Half-built ticket — Backend / CLI engineering):** Prompt `"/reorient Resume ticket #42"` on a branch with an existing retry/CLI diff and 1 failing test → agent keeps existing work intact, isolates the gap, patches, and runs the focused check.
+3. **13–20s (Ready PR — OSS Repo / Docs & CI review):** Prompt `"/reorient Check PR #7"` covering script and docs changes where CI ran only on an older commit → agent inspects the current diff, re-runs local checks, and reports verified results honestly.
 
 ---
 
